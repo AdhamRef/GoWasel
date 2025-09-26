@@ -1,0 +1,210 @@
+// Prisma schema with MongoDB
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+model Account {
+  id                String  @id @default(auto()) @map("_id") @db.ObjectId
+  userId            String  @db.ObjectId
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(auto()) @map("_id") @db.ObjectId
+  sessionToken String   @unique
+  userId       String   @db.ObjectId
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model User {
+  id            String    @id @default(auto()) @map("_id") @db.ObjectId
+  name          String?
+  email         String    @unique
+  emailVerified DateTime?
+  image         String?
+  passwordHash  String?
+  phone         String?
+  position      String?
+
+  // Onboarding fields
+  hasCompletedOnboarding Boolean @default(false)
+
+  // Core Business Info
+  company         String? // المجال / الصناعة (عقارات، تعليم ...)
+  industry        String? // المجال / الصناعة (عقارات، تعليم ...)
+  targetCustomers String[] // نوع العملاء (أفراد، شركات ...)
+  coreProducts    String[] // المنتجات / الخدمات الأساسية
+  businessPhone   String? // رقم الموبايل الأساسي للنشاط
+
+  // Budget (optional)
+  monthlyBudgetRange BudgetRange?
+
+  // Use Case
+  leadGoal LeadGoal?
+
+  // Challenges (Pain Points)
+  mainChallenge Challenge?
+
+  // System Fields
+  role      Role     @default(CLIENT)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  accounts        Account[]
+  sessions        Session[]
+  tickets         Ticket[]
+  notes           Note[]
+  auditLogs       AuditLog[]
+  assignedTickets Ticket[]   @relation("AssignedOperator")
+
+  @@map("users")
+}
+
+// 🎯 الميزانية
+enum BudgetRange {
+  LESS_THAN_1000
+  FROM_1000_TO_5000
+  FROM_5000_TO_20000
+  FROM_20000_TO_50000
+  FROM_50000_TO_100000
+  MORE_THAN_100000
+}
+
+// 🎯 الهدف من الليدز
+enum LeadGoal {
+  FAST_SALES // زيادة مبيعات سريعة
+  GENERATE_LEADS // بناء قاعدة عملاء جديدة
+  BRAND_AWARENESS // التسويق عبر واتساب
+}
+
+// 🎯 التحديات
+enum Challenge {
+  LOW_INTEREST // العملاء مش مهتمين
+  NO_TIME_OR_TOOLS // معنديش وقت/أدوات
+  WEAK_ADS_RESULTS // الإعلانات ضعيفة
+  NO_LEADS_SOURCE // معنديش مصدر leads ثابت
+}
+
+model VerificationToken {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+model Ticket {
+  id            String       @id @default(auto()) @map("_id") @db.ObjectId
+  title         String
+  industry      String
+  country       String
+  cities        String[]     // Changed from location to cities
+  quantity      Int?
+  details       String
+  status        TicketStatus @default(PENDING)
+  priceQuoted   Float?
+  sampleFileUrl String?
+  finalFileUrl  String?
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  clientId String @db.ObjectId
+  client   User   @relation(fields: [clientId], references: [id])
+
+  assignedToId String? @db.ObjectId
+  assignedTo   User?   @relation("AssignedOperator", fields: [assignedToId], references: [id])
+
+  notes     Note[]
+  payments  Payment[]
+  auditLogs AuditLog[]
+
+  @@map("tickets")
+}
+
+model Note {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  text      String
+  createdAt DateTime @default(now())
+
+  ticketId String @db.ObjectId
+  ticket   Ticket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+
+  userId String @db.ObjectId
+  user   User   @relation(fields: [userId], references: [id])
+
+  @@map("notes")
+}
+
+model Payment {
+  id        String        @id @default(auto()) @map("_id") @db.ObjectId
+  amount    Float
+  method    String
+  reference String?
+  status    PaymentStatus @default(PENDING)
+  createdAt DateTime      @default(now())
+
+  ticketId String @db.ObjectId
+  ticket   Ticket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+
+  @@map("payments")
+}
+
+model AuditLog {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  entity    String
+  entityId  String
+  action    String
+  meta      Json?
+  createdAt DateTime @default(now())
+
+  byUserId String @db.ObjectId
+  byUser   User   @relation(fields: [byUserId], references: [id])
+
+  ticketId String? @db.ObjectId
+  ticket   Ticket? @relation(fields: [ticketId], references: [id])
+
+  @@map("audit_logs")
+}
+
+enum Role {
+  CLIENT
+  OPERATOR
+  ADMIN
+}
+
+enum TicketStatus {
+  PENDING
+  IN_DISCUSSION
+  SAMPLE_SENT
+  AWAITING_PAYMENT
+  PAID
+  DELIVERED
+  CLOSED
+}
+
+enum PaymentStatus {
+  PENDING
+  CONFIRMED
+  FAILED
+}
