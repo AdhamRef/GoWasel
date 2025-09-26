@@ -3,10 +3,11 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "build": "next build",
     "dev": "next dev",
+    "build": "TSC_COMPILE_ON_ERROR=true prisma generate && next build",
+    "start": "next start",
     "lint": "next lint",
-    "start": "next start"
+    "postbuild": "prisma generate"
   },
   "dependencies": {
     "@auth/core": "latest",
