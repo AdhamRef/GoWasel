@@ -20,7 +20,7 @@ const emailConfig: EmailConfig = {
   },
 }
 
-const transporter = nodemailer.createTransporter(emailConfig)
+const transporter = nodemailer.createTransport(emailConfig)
 
 export interface EmailTemplate {
   to: string
