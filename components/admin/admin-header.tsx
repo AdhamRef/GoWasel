@@ -74,7 +74,7 @@ export function AdminHeader({ user }: AdminHeaderProps) {
               </DropdownMenuItem>
               <DropdownMenuItem 
                 className="text-[#EA2264] hover:bg-[#EA2264]/5"
-                onClick={() => signOut({ callbackUrl: "/" })}
+                onClick={() => signOut({ callbackUrl: "/", redirect: true, })}
               >
                 <LogOut className="ml-2 h-4 w-4" />
                 <span>تسجيل الخروج</span>

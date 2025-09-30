@@ -64,10 +64,16 @@ export function DashboardHeader({ user }: DashboardHeaderProps) {
                 </Avatar>
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent className="w-48 sm:w-56" align="end" forceMount>
+            <DropdownMenuContent
+              className="w-48 sm:w-56"
+              align="end"
+              forceMount
+            >
               <div className="flex items-center justify-start gap-2 p-2 border-b border-gray-100">
                 <div className="flex flex-col space-y-1 leading-none">
-                  <p className="font-medium text-[#0D1164] text-sm sm:text-base">{user.name}</p>
+                  <p className="font-medium text-[#0D1164] text-sm sm:text-base">
+                    {user.name}
+                  </p>
                   <p className="w-full max-w-[140px] sm:max-w-[180px] truncate text-xs sm:text-sm text-[#640D5F]">
                     {user.email}
                   </p>
@@ -79,7 +85,7 @@ export function DashboardHeader({ user }: DashboardHeaderProps) {
               </DropdownMenuItem>
               <DropdownMenuItem
                 className="text-[#EA2264] hover:bg-[#EA2264]/5 text-xs sm:text-sm"
-                onClick={() => signOut({ callbackUrl: "/" })}
+                onClick={() => signOut({ callbackUrl: "/", redirect: true })}
               >
                 <LogOut className="ml-2 h-3 w-3 sm:h-4 sm:w-4" />
                 <span>تسجيل الخروج</span>

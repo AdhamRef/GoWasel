@@ -96,6 +96,7 @@ export function SignUpForm() {
     try {
       await signIn("google", {
         callbackUrl: "/dashboard",
+        redirect: true,
       })
     } catch (error) {
       setError("حدث خطأ في إنشاء الحساب بجوجل")
