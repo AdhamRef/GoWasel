@@ -273,9 +273,9 @@ const HomePage = () => {
         </div>
 
         {/* Testimonials Section */}
-        <div id="Testimonials">
+        {/* <div id="Testimonials">
           <Testimonials />
-        </div>
+        </div> */}
 
         {/* FAQ Section */}
         <div id="FAQ">

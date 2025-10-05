@@ -95,7 +95,7 @@ export function SignUpForm() {
 
     try {
       await signIn("google", {
-        callbackUrl: "/dashboard",
+        callbackUrl: "/request",
         redirect: true,
       })
     } catch (error) {

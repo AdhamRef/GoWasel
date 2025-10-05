@@ -111,13 +111,13 @@ export function Header() {
               >
                 ما يميزنا
               </Link>
-              <Link 
+              {/* <Link 
                 href="/#Testimonials" 
                 className="block text-base font-medium hover:text-[#EA2264] py-2 transition-colors"
                 onClick={() => setIsMobileMenuOpen(false)}
               >
                 آراء عملائنا
-              </Link>
+              </Link> */}
               <Link 
                 href="/#FAQ" 
                 className="block text-base font-medium hover:text-[#EA2264] py-2 transition-colors"
