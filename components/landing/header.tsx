@@ -48,12 +48,12 @@ export function Header() {
           >
             ما يميزنا
           </Link>
-          <Link
+          {/* <Link
             href="/#Testimonials"
             className="text-sm xl:text-base font-medium hover:text-[#EA2264] transition-colors duration-300 hover:scale-105"
           >
             آراء عملائنا
-          </Link>
+          </Link> */}
           <Link
             href="/#FAQ"
             className="text-sm xl:text-base font-medium hover:text-[#EA2264] transition-colors duration-300 hover:scale-105"
